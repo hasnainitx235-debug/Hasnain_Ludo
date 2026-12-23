@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hasnain Ludo - 4 Player</title>
+<style>*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#111827;color:#fff;text-align:center;overflow-x:hidden}
+h1{margin:8px;color:#facc15;font-size:22px}
+#msg{font-weight:800;background:#1f2937;padding:10px;margin:5px 10px;border-radius:10px}
+#board{width:94vw;height:94vw;max-width:380px;max-height:380px;margin:8px auto;background:#fff;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:4px solid #000;border-radius:8px;overflow:hidden}
+.cell{border:.4px solid #ddd;position:relative;display:flex;align-items:center;justify-content:center;font-size:9px}
+.tok{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #000;position:absolute}
+button{padding:13px 25px;font-size:18px;font-weight:900;border:0;border-radius:12px;background:#facc15;cursor:pointer;margin:5px}
+#dice{font-size:55px}
+.score{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 8px}
+.score div{padding:6px 10px;border-radius:10px;font-weight:800;font-size:13px}
+</style></head><body>
+<h1>🎲 HASNAIN LUDO - 4 PLAYER 🎲</h1>
+<div id="msg">Red ki baari hai</div>
+<div id="dice">🎲</div>
+<div id="board"></div>
+<div><button onclick="roll()">DICE ROLL KARO</button></div>
+<div class="score" id="score"></div>
+<p style="opacity:.6;font-size:12px">6 aaye to goti bahar niklegi • Sab gotiyan ghar pohanchao to jeet</p>
+<script>
+let path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+let starts={red:0,green:13,yellow:26,blue:39};
+let homes={red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]};
+let basePos={red:[[1,1],[1,4],[4,1],[4,4]],green:[[1,10],[1,13],[4,10],[4,13]],yellow:[[10,10],[10,13],[13,10],[13,13]],blue:[[10,1],[10,4],[13,1],[13,4]]};
+let colors={red:'#ef4444',green:'#22c55e',yellow:'#eab308',blue:'#3b82f6'};
+let players=['red','green','yellow','blue'];
+let tokens={}; players.forEach(p=>tokens[p]=[-1,-1,-1,-1]);
+let turn=0, curDice=0, canMove=false;
+let board=document.getElementById('board');
+function draw(){
+board.innerHTML='';
+let cells={};
+for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+let d=document.createElement('div');d.className='cell';
+if(r<6&&c<6)d.style.background='#fecaca'; else if(r<6&&c>8)d.style.background='#bbf7d0';
+else if(r>8&&c<6)d.style.background='#fef9c3'; else if(r>8&&c>8)d.style.background='#bfdbfe';
+else if(r==7&&c==7){d.style.background='#facc15';d.innerHTML='🏆';d.style.fontSize='16px';}
+else d.style.background='white';
+if((r==6&&c==1)||(r==0&&c==8)||(r==8&&c==13)||(r==14&&c==6))d.innerHTML='⭐';
+board.appendChild(d); cells[r+'_'+c]=d;
+}
+players.forEach(p=>{
+tokens[p].forEach((pos,i)=>{
+let rc;
+if(pos==-1)rc=basePos[p][i];
+else if(pos<52){let idx=(starts[p]+pos)%52;rc=path[idx];}
+else if(pos<58)rc=homes[p][pos-52];
+else return;
+let el=document.createElement('div');el.className='tok';el.style.background=colors[p];
+el.style.left=(i%2==0?'2px':'12px');el.style.top=(i<2?'2px':'12px');
+cells[rc[0]+'_'+rc[1]].appendChild(el);
+});
+});
+let s=document.getElementById('score');
+s.innerHTML=players.map((p,i)=>`<div style="background:${colors[p]};${i==turn?'outline:3px solid #fff':''}">${p.toUpperCase()}: ${tokens[p].filter(x=>x>=58).length}/4</div>`).join('');
+}
+function roll(){
+if(canMove){document.getElementById('msg').innerText='Pehle goti chalao! Goti par dabao';return;}
+let n=Math.floor(Math.random()*6)+1;curDice=n;
+document.getElementById('dice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][n];
+let p=players[turn];
+let movable=tokens[p].map((pos,i)=>{if(pos==-1)return n==6?i:-1; if(pos+n<=58)return i; return -1;}).filter(x=>x!=-1);
+if(movable.length==0){
+document.getElementById('msg').innerText=p.toUpperCase()+' ko '+n+' aaya, koi goti nahi chal sakti';
+setTimeout(nextTurn,1000);return;
+}
+canMove=true;
+document.getElementById('msg').innerText=p.toUpperCase()+' ko '+n+' aaya! Apni kisi goti par dabao';
+let cells=document.querySelectorAll('.cell');
+players.forEach(pl=>{tokens[pl].forEach((pos,i)=>{
+if(pl==p && movable.includes(i)){
+let rc; if(pos==-1)rc=basePos[p][i]; else if(pos<52)rc=path[(starts[p]+pos)%52]; else rc=homes[p][pos-52];
+let idx=rc[0]*15+rc[1]; cells[idx].style.cursor='pointer'; cells[idx].onclick=()=>move(i);
+}
+})});
+}
+function move(i){
+let p=players[turn];
+if(tokens[p][i]==-1)tokens[p][i]=0; else tokens[p][i]+=curDice;
+canMove=false;
+if(tokens[p][i]>=58){document.getElementById('msg').innerText='🏆 '+p.toUpperCase()+' ki 1 goti ghar pohnch gayi!';}
+let won=tokens[p].every(x=>x>=58);
+draw();
+if(won){document.getElementById('msg').innerText='🏆🏆 '+p.toUpperCase()+' JEET GAYA! Page refresh karke dobara khelo';return;}
+if(curDice!=6)nextTurn(); else {document.getElementById('msg').innerText=p.toUpperCase()+' ko 6 aaya, dobara dice dalo!';}
+}
+function nextTurn(){turn=(turn+1)%4;draw();document.getElementById('msg').innerText=players[turn].toUpperCase()+' ki baari hai - Dice dabao';}
+draw();
+</script></body></html>
