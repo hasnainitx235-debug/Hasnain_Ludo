@@ -43,3 +43,26 @@ if(r<6&&c<6&&r>0&&r<5&&c>0&&c<5)d.style.background='#fff';
 if(r<6&&c>8&&r>0&&r<5&&c>9&&c<14)d.style.background='#fff';
 if(r>8&&c>8&&r>9&&r<14&&c>9&&c<14)d.style.background='#fff';
 if(r>8&&c<6{};
+if(r>8&&c<6&&r>9&&r<14&&c>0&&c<5)d.style.background='#fff';
+board.appendChild(d);cells[r+'_'+c]=d;
+}
+for(let t of tok){
+let rc=getPos(t);let cell=cells[rc[0]+'_'+rc[1]];
+let s=document.createElement('div');s.className='tok';s.style.background=P[t.p];s.onclick=()=>move(t);cell.appendChild(s);
+}}
+function move(t){
+if(cur==-1)return;
+if(t.p!=turn)return;
+if(t.pos==-1){if(cur==6){t.pos=0;}}else{t.pos+=cur;if(t.pos>56)t.pos=56;}
+if(t.pos==56)document.getElementById('msg').innerText=P[turn]+' jeet gaya!';
+cur=-1;turn=(turn+1)%4;document.getElementById('msg').innerText=P[turn]+' ki baari';
+draw();
+}
+function roll(){
+cur=Math.floor(Math.random()*6)+1;
+document.getElementById('dice').innerText='🎲 '+cur;
+document.getElementById('msg').innerText=P[turn]+' ne '+cur+' phenka - apni goti dabao';
+draw();
+}
+draw();
+</script></body></html>
