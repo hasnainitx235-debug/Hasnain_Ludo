@@ -1,23 +1,45 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hasnain Ludo - 4 Player</title>
-<style>*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#111827;color:#fff;text-align:center;overflow-x:hidden}
-h1{margin:8px;color:#facc15;font-size:22px}
-#msg{font-weight:800;background:#1f2937;padding:10px;margin:5px 10px;border-radius:10px}
-#board{width:92vw;height:92vw;max-width:370px;max-height:370px;margin:8px auto;background:#fff;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:4px solid #000;border-radius:8px;overflow:hidden}
-.cell{border:.4px solid #ddd;position:relative;display:flex;align-items:center;justify-content:center;font-size:9px}
-.tok{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;position:absolute}
-button{padding:13px 25px;font-size:18px;font-weight:900;border:0;border-radius:12px;background:#facc15;cursor:pointer;margin:5px}
-#dice{font-size:55px}
-.score{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 8px}
-.score div{padding:6px 10px;border-radius:10px;font-weight:800;font-size:13px}
-</style></head><body>
-<h1>🎲 HASNAIN LUDO - 4 PLAYER 🎲</h1>
-<div id="msg">Red ki baari hai</div>
-<div id="dice">🎲</div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HASNIN LUDO</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center}
+h1{margin:8px 0;font-size:22px}
+#board{width:92vw;height:92vw;max-width:420px;max-height:420px;margin:8px auto;background:#fff;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:3px solid #000;position:relative}
+.cell{border:.5px solid #ccc;position:relative;box-sizing:border-box}
+.tok{position:absolute;width:80%;height:80%;left:10%;top:10%;border-radius:50%;border:2px solid #000;box-sizing:border-box;z-index:5}
+button{padding:12px 22px;font-size:18px;border-radius:10px;border:none;background:#ffcc00;font-weight:bold}
+#dice{font-size:28px;margin:8px}
+#msg{margin:6px}
+</style></head>
+<body>
+<h1>🎲 HASNIN LUDO - 4 PLAYER</h1>
 <div id="board"></div>
-<div><button onclick="roll()">DICE ROLL KARO</button></div>
-<div class="score" id="score"></div>
-<p style="opacity:.6;font-size:12px">6 aaye to goti bahar niklegi • Sab gotiyan ghar pohanchao to jeet</p>
+<div id="dice">🎲 -</div>
+<div id="msg">Red ki baari</div>
+<button onclick="roll()">DICE ROLL KARO</button>
 <script>
-let path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[
+let P=['red','green','yellow','blue'];
+let turn=0,cur=-1;
+let tok=[];
+for(let p=0;p<4;p++)for(let i=0;i<4;i++)tok.push({p:p,pos:-1});
+let path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+let home=[[1,1],[1,4],[4,1],[4,4],[1,10],[1,13],[4,10],[4,13],[10,10],[10,13],[13,10],[13,13],[10,1],[10,4],[13,1],[13,4]];
+let finish=[[7,1],[7,2],[7,3],[7,4],[7,5],[1,7],[2,7],[3,7],[4,7],[5,7],[7,13],[7,12],[7,11],[7,10],[7,9],[13,7],[12,7],[11,7],[10,7],[9,7]];
+let board=document.getElementById('board');
+let function getPos(t){
+if(t.pos==-1)return home[t.p*4+(tok.indexOf(t)%4)];
+if(t.pos>=52)return finish[t.p*5+(t.pos-52)];
+let i=(t.p*13+t.pos)%52;return path[i];
+}
+function draw(){
+board.innerHTML='';cells={};
+for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+let d=document.createElement('div');d.className='cell';
+if(r<6&&c<6)d.style.background='#e53935';
+if(r<6&&c>8)d.style.background='#43a047';
+if(r>8&&c>8)d.style.background='#fdd835';
+if(r>8&&c<6)d.style.background='#1e88e5';
+if(r<6&&c<6&&r>0&&r<5&&c>0&&c<5)d.style.background='#fff';
+if(r<6&&c>8&&r>0&&r<5&&c>9&&c<14)d.style.background='#fff';
+if(r>8&&c>8&&r>9&&r<14&&c>9&&c<14)d.style.background='#fff';
+if(r>8&&c<6{};
