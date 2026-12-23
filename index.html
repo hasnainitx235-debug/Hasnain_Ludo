@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hasnain Ludo</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#111827;color:white;text-align:center}
+h1{margin:10px 0;color:#facc15}
+#board{width:340px;height:340px;margin:10px auto;background:white;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:4px solid #000;border-radius:10px;overflow:hidden}
+.cell{border:.5px solid #ddd}
+.red{background:#ef4444}.green{background:#22c55e}.yellow{background:#eab308}.blue{background:#3b82f6}
+.white{background:white}.center{background:#facc15;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:12px}
+.pawn{width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #000;margin:auto}
+#controls{margin:10px}
+button{padding:12px 22px;font-size:18px;font-weight:800;border:0;border-radius:12px;background:#facc15;cursor:pointer}
+#dice{font-size:50px;margin:8px}
+#msg{font-weight:700;margin:5px}
+</style>
+</head>
+<body>
+<h1>🎲 HASNAIN LUDO 🎲</h1>
+<div id="msg">Red ki baari hai - Dice dabao</div>
+<div id="dice">🎲</div>
+<div id="board"></div>
+<div id="controls"><button onclick="roll()">DICE ROLL KARO</button></div>
+<p style="opacity:.7">2 Player Offline Ludo - Red vs Green</p>
+<script>
+let board=document.getElementById('board');
+let colors=['red','red','red','red','red','red','white','white','white','green','green','green','green','green','green'];
+for(let r=0;r<15;r++){for(let c=0;c<15;c++){
+let d=document.createElement('div');d.className='cell';
+if(r<6&&c<6)d.classList.add('red'); else if(r<6&&c>8)d.classList.add('green');
+else if(r>8&&c<6)d.classList.add('yellow'); else if(r>8&&c>8)d.classList.add('blue');
+else if(r==7&&c==7)d.className='center',d.innerText='LUDO';
+else d.classList.add('white');
+if((r<6&&c<6)||(r<6&&c>8)||(r>8&&c<6)||(r>8&&c>8)){
+if([1,4].includes(r%6)&&[1,4].includes(c%6)){let p=document.createElement('div');p.className='pawn';p.style.background=d.classList.contains('red')?'#ef4444':d.classList.contains('green')?'#22c55e':d.classList.contains('yellow')?'#eab308':'#3b82f6';p.id='p'+r+'_'+c;d.appendChild(p);}
+}
+board.appendChild(d);
+}}
+let turn=0, pos={red:0,green:0};
+let names=['Red','Green'];
+let emojis=['🎲','⚀','⚁','⚂','⚃','⚄','⚅'];
+function roll(){
+let n=Math.floor(Math.random()*6)+1;
+document.getElementById('dice').innerText=emojis[n];
+let cur=turn==0?'red':'green';
+pos[cur]+=n;
+document.getElementById('msg').innerText=names[turn]+' ko '+n+' aaya! Total: '+pos[cur]+' | '+(pos[cur]>=30?names[turn]+' JEET GAYA! 🏆':'Ab '+(turn==0?'Green':'Red')+' ki baari');
+if(pos[cur]>=30){document.getElementById('msg').innerText='🏆 '+names[turn]+' JEET GAYA! Dobara khelo to page refresh karo';return;}
+turn=turn==0?1:0;
+}
+</script>
+</body>
+</html>
