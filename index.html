@@ -4,17 +4,17 @@
 <style>
 body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center}
 h1{margin:8px 0;font-size:22px}
-#board{width:92vw;height:92vw;max-width:420px;max-height:420px;margin:8px auto;background:#fff;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:3px solid #000;position:relative}
+#board{width:92vw;height:92vw;max-width:420px;max-height:420px;margin:6px auto;background:#fff;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
 .cell{border:.5px solid #ccc;position:relative;box-sizing:border-box}
-.tok{position:absolute;width:80%;height:80%;left:10%;top:10%;border-radius:50%;border:2px solid #000;box-sizing:border-box;z-index:5}
+.tok{position:absolute;width:80%;height:80%;left:10%;top:10%;border-radius:50%;border:2px solid #000;box-sizing:border-box;z-index:2}
 button{padding:12px 22px;font-size:18px;border-radius:10px;border:none;background:#ffcc00;font-weight:bold}
-#dice{font-size:28px;margin:8px}
+#dice{font-size:28px;margin:6px}
 #msg{margin:6px}
 </style></head>
 <body>
 <h1>🎲 HASNIN LUDO - 4 PLAYER</h1>
 <div id="board"></div>
-<div id="dice">🎲 -</div>
+<div id="dice">🎲</div>
 <div id="msg">Red ki baari</div>
 <button onclick="roll()">DICE ROLL KARO</button>
 <script>
@@ -26,43 +26,62 @@ let path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7
 let home=[[1,1],[1,4],[4,1],[4,4],[1,10],[1,13],[4,10],[4,13],[10,10],[10,13],[13,10],[13,13],[10,1],[10,4],[13,1],[13,4]];
 let finish=[[7,1],[7,2],[7,3],[7,4],[7,5],[1,7],[2,7],[3,7],[4,7],[5,7],[7,13],[7,12],[7,11],[7,10],[7,9],[13,7],[12,7],[11,7],[10,7],[9,7]];
 let board=document.getElementById('board');
-let function getPos(t){
-if(t.pos==-1)return home[t.p*4+(tok.indexOf(t)%4)];
-if(t.pos>=52)return finish[t.p*5+(t.pos-52)];
+function getPos(t){
+if(t.pos===-1)return home[t.p*4+(tok.indexOf(t)%4)];
+if(t.pos>52)return finish[t.p*5+(t.pos-53)];
 let i=(t.p*13+t.pos)%52;return path[i];
-}
-function draw(){
-board.innerHTML='';cells={};
+}function draw(){
+board.innerHTML='';
+let cells={};
 for(let r=0;r<15;r++)for(let c=0;c<15;c++){
 let d=document.createElement('div');d.className='cell';
 if(r<6&&c<6)d.style.background='#e53935';
 if(r<6&&c>8)d.style.background='#43a047';
 if(r>8&&c>8)d.style.background='#fdd835';
 if(r>8&&c<6)d.style.background='#1e88e5';
-if(r<6&&c<6&&r>0&&r<5&&c>0&&c<5)d.style.background='#fff';
-if(r<6&&c>8&&r>0&&r<5&&c>9&&c<14)d.style.background='#fff';
-if(r>8&&c>8&&r>9&&r<14&&c>9&&c<14)d.style.background='#fff';
-if(r>8&&c<6{};
-if(r>8&&c<6&&r>9&&r<14&&c>0&&c<5)d.style.background='#fff';
-board.appendChild(d);cells[r+'_'+c]=d;
+if(r>0&&r<5&&c>0&&c<5)d.style.background='#fff';
+if(r>0&&r<5&&c>9&&c<14)d.style.background='#fff';
+if(r>9&&r<14&&c>9&&c<14)d.style.background='#fff';
+if(r>9&&r<14&&c>0&&c<5)d.style.background='#fff';
+if(r==7&&c>0&&c<6)d.style.background='#e53935';
+if(c==7&&r>0&&r<6)d.style.background='#43a047';
+if(r==7&&c>8&&c<14)d.style.background='#fdd835';
+if(c==7&&r>8&&r<14)d.style.background='#1e88e5';
+if(r==6&&c==1)d.style.background='#e53935';
+if(r==1&&c==8)d.style.background='#43a047';
+if(r==8&&c==13)d.style.background='#fdd835';
+if(r==13&&c==6)d.style.background='#1e88e5';
+if(r>5&&r<9&&c>5&&c<9)d.style.background='#000';
+board.appendChild(d);cells[r+','+c]=d;
 }
-for(let t of tok){
-let rc=getPos(t);let cell=cells[rc[0]+'_'+rc[1]];
-let s=document.createElement('div');s.className='tok';s.style.background=P[t.p];s.onclick=()=>move(t);cell.appendChild(s);
-}}
-function move(t){
-if(cur==-1)return;
-if(t.p!=turn)return;
-if(t.pos==-1){if(cur==6){t.pos=0;}}else{t.pos+=cur;if(t.pos>56)t.pos=56;}
-if(t.pos==56)document.getElementById('msg').innerText=P[turn]+' jeet gaya!';
-cur=-1;turn=(turn+1)%4;document.getElementById('msg').innerText=P[turn]+' ki baari';
-draw();
+tok.forEach(function(t){
+let rc=getPos(t);let cell=cells[rc[0]+','+rc[1]];
+let e=document.createElement('div');e.className='tok';
+e.style.background=P[t.p];
+e.onclick=function(){move(t)};
+cell.appendChild(e);
+});
+document.getElementById('msg').innerText=P[turn]+' ki baari'+(cur>0?' - goti dabao':'');
 }
 function roll(){
-cur=Math.floor(Math.random()*6)+1;
+if(cur>0)return;
+cur=1+Math.floor(Math.random()*6);
 document.getElementById('dice').innerText='🎲 '+cur;
-document.getElementById('msg').innerText=P[turn]+' ne '+cur+' phenka - apni goti dabao';
+let can=tok.filter(function(t){return t.p==turn&&((t.pos==-1&&cur==6)||(t.pos>=0&&t.pos+cur<=57))});
+if(can.length==0){cur=-1;turn=(turn+1)%4;}
 draw();
+}
+function move(t){
+if(cur<=0||t.p!=turn)return;
+if(t.pos==-1){if(cur!=6)return;t.pos=0;}
+else{if(t.pos+cur>57)return;t.pos+=cur;}
+tok.forEach(function(o){
+if(o.p!=t.p&&o.pos>=0&&o.pos<=52&&t.pos<=52){
+let a=(t.p*13+t.pos)%52;let b=(o.p*13+o.pos)%52;
+if(a==b)o.pos=-1;
+}});
+if(cur!=6)turn=(turn+1)%4;
+cur=-1;draw();
 }
 draw();
 </script></body></html>
