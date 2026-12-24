@@ -68,7 +68,7 @@ if(cur>0)return;
 cur=1+Math.floor(Math.random()*6);
 document.getElementById('dice').innerText='🎲 '+cur;
 let can=tok.filter(function(t){return t.p==turn&&((t.pos==-1&&cur==6)||(t.pos>=0&&t.pos+cur<=57))});
-if(can.length==0){cur=-1;turn=(turn+1)%4;}
+if(can.length==0){alert(P[turn]+' ka '+cur+' aya, 6 nahi aya');cur=-1;turn=(turn+1)%4;}
 draw();
 }
 function move(t){
